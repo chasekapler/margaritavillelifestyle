@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Magier in 3D</title>
+<meta name="claude:search" content="An interactive 3D tarot card, Der Magier (The Magician), that you can drag to twirl and spin with momentum, or double-click to flip. The card is thin with a plain textured yellow back, a moving glare and a holographic sheen, floating alone over a deep red stage with no text or buttons. Like a card viewer or a 3D trading-card showcase.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4d63c,#1d080b);--glow:light-dark(#fff3a8,#6e1a1c);--ink:light-dark(#2a0d0f,#f7e7a6);--soft:light-dark(#5b2a1e,#d9bf7a);--btn:light-dark(#7d1d1a,#f2cf3a);--btnink:light-dark(#fff6d6,#2a0d0f);--edge:#efe6cc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 42%,var(--glow),var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
+#stage{flex:1;width:100%;display:grid;place-items:center;perspective:1400px;touch-action:none;cursor:grab;position:relative}
+#stage.drag{cursor:grabbing}
+#card{--w:min(62vw,calc((100vh - 150px)*.58),440px);width:var(--w);aspect-ratio:422/727;position:relative;transform-style:preserve-3d;will-change:transform}
+.face,.edge{position:absolute;inset:0;border-radius:calc(var(--w)*.045)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.front img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.back{transform:rotateY(180deg) translateZ(.75px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 0 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#fbe35a,#efc92a 75%,#e2b61f);background-color:#f4d63c}
+.front{transform:translateZ(.75px)}
+.edge{background:var(--edge);border:1px solid #d6c9a4}
+.glare,.holo{position:absolute;inset:0;pointer-events:none}
+.glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.55),rgba(255,255,255,0) 45%);mix-blend-mode:soft-light}
+.holo{background:linear-gradient(115deg,transparent 30%,rgba(255,80,180,.35) 42%,rgba(80,220,255,.35) 50%,rgba(255,240,90,.35) 58%,transparent 70%);background-size:300% 300%;background-position:var(--hx,50%) 50%;mix-blend-mode:color-dodge;opacity:var(--ho,.25)}
+#shadow{position:absolute;bottom:calc(50% - var(--sh,300px));left:50%;width:min(52vw,320px);height:34px;margin-left:calc(min(52vw,320px)/-2);border-radius:50%;background:radial-gradient(rgba(0,0,0,.4),transparent 70%);filter:blur(6px);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="3D tarot card. Drag or use arrow keys to rotate." tabindex="0">
+<div id="shadow"></div>
+<div id="card">
+<div class="face back" aria-hidden="true"><div class="glare"></div></div>
+<div class="face front"><img src="card.jpg" alt="Der Magier tarot card" draggable="false"><div class="holo"></div><div class="glare"></div></div>
+</div>
+</div>
+<script>
+{
+const card=document.getElementById('card'),stage=document.getElementById('stage'),shadow=document.getElementById('shadow');
+const T=1.5,N=6;
+for(let i=0;i<N;i++){const e=document.createElement('div');e.className='edge';e.style.transform=`translateZ(${-T/2+T*i/(N-1)}px)`;card.insertBefore(e,card.firstChild)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let s={rx:-8,ry:-22,spin:false};
+let vx=0,vy=0,drag=null,tween=null,t0=performance.now();
+const faces=card.querySelectorAll('.face');
+function render(now){
+  const bob=reduce?0:Math.sin(now/900)*6;
+  card.style.transform=`translateY(${bob}px) rotateX(${s.rx}deg) rotateY(${s.ry}deg)`;
+  const ry=s.ry*Math.PI/180,rx=s.rx*Math.PI/180;
+  const gx=50-Math.sin(ry)*70,gy=30+Math.sin(rx)*60;
+  for(const f of faces){f.style.setProperty('--gx',gx+'%');f.style.setProperty('--gy',gy+'%')}
+  card.style.setProperty('--hx',(50+Math.sin(ry)*50+Math.sin(rx)*30)+'%');
+  card.style.setProperty('--ho',(.12+Math.min(.45,Math.abs(Math.sin(ry))*.6+Math.abs(Math.sin(rx))*.4)).toFixed(3));
+  const c=Math.abs(Math.cos(ry));
+  shadow.style.transform=`scaleX(${.25+.75*c}) scaleY(${1-bob/40})`;
+  shadow.style.setProperty('--sh',card.offsetHeight/2+28+'px');
+}
+function loop(now){
+  if(tween){
+    const k=Math.min(1,(now-tween.t)/tween.d),e=1-(1-k)**3;
+    s.rx=tween.a.rx+(tween.b.rx-tween.a.rx)*e;s.ry=tween.a.ry+(tween.b.ry-tween.a.ry)*e;
+    if(k>=1)tween=null;
+  }else if(!drag){
+    s.rx+=vx;s.ry+=vy;vx*=.95;vy*=.95;
+    if(s.spin)vy+=(0.9-vy)*.03;
+    else s.rx+=(-6-s.rx)*.02;
+    s.rx=Math.max(-75,Math.min(75,s.rx));
+  }
+  render(now);requestAnimationFrame(loop);
+}
+function go(b,d=700){vx=vy=0;tween={a:{rx:s.rx,ry:s.ry},b,d,t:performance.now()}}
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:e.timeStamp};tween=null;vx=vy=0;stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,dt=Math.max(8,e.timeStamp-drag.t);
+  s.ry+=dx*.5;s.rx=Math.max(-75,Math.min(75,s.rx-dy*.5));
+  vy=dx*.5*16/dt;vx=-dy*.5*16/dt;
+  drag={x:e.clientX,y:e.clientY,t:e.timeStamp};
+});
+const end=()=>{drag=null;stage.classList.remove('drag');vx=Math.max(-25,Math.min(25,vx));vy=Math.max(-40,Math.min(40,vy))};
+stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+const flip=()=>{const r=Math.round(s.ry/180)*180;go({rx:s.rx,ry:r+180},800)};
+stage.addEventListener('dblclick',flip);
+function setSpin(on){s.spin=on}
+stage.addEventListener('keydown',e=>{
+  const m={ArrowLeft:[0,-6],ArrowRight:[0,6],ArrowUp:[3,0],ArrowDown:[-3,0]}[e.key];
+  if(m){e.preventDefault();vx+=m[0];vy+=m[1]}
+  if(e.key==='f'||e.key==='Enter')flip();
+});
+const h=window.claude?.hot;
+h?.snapshot?.(()=>s);
+const start=d=>{if(d&&typeof d.ry==='number')s={rx:d.rx,ry:d.ry,spin:false};setSpin(s.spin);requestAnimationFrame(loop)};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
