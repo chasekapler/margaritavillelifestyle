@@ -18,8 +18,10 @@ header span{font-size:.85rem;text-align:right}
 .photo{position:relative;width:min(100cqw,100cqh*var(--r));container-type:inline-size}
 .photo img{display:block;width:100%;height:auto}
 .photo p{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);margin:0;padding:1.3cqw 1.5cqw;border-radius:1.8cqw;background:#fff;color:#123;font-weight:600;font-size:2.1cqw;line-height:1.2;text-align:center}
-.photo p::after{content:"";position:absolute;left:calc(var(--t)*1%);top:calc(100% - 1px);translate:-50%;border:1.1cqw solid transparent;border-top:2cqw solid #fff;border-bottom:0}
-.photo p.up::after{top:auto;bottom:calc(100% - 1px);border-top:0;border-bottom:2cqw solid #fff}
+.photo p{transition:scale .2s,background .2s}
+.photo p.talking{background:#ffde7d;scale:1.06;--tail:#ffde7d}
+.photo p::after{content:"";position:absolute;left:calc(var(--t)*1%);top:calc(100% - 1px);translate:-50%;border:1.1cqw solid transparent;border-top:2cqw solid var(--tail,#fff);border-bottom:0}
+.photo p.up::after{top:auto;bottom:calc(100% - 1px);border-top:0;border-bottom:2cqw solid var(--tail,#fff)}
 button{min-width:44px;height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#123;font:600 1rem Avenir Next,Avenir,Trebuchet MS,sans-serif;cursor:pointer}
 button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 #count{margin-left:8px;font-variant-numeric:tabular-nums}
@@ -29,7 +31,7 @@ button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 .photo p:nth-of-type(even){margin-left:auto}
 .photo p::after{display:none}
 }
-@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+@media(prefers-reduced-motion:reduce){.slide,.photo p{transition:none}}
 </style>
 </head>
 <body>
@@ -39,6 +41,7 @@ button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 <button id="prev" aria-label="Previous slide">←</button>
 <button id="play">Pause</button>
 <button id="next" aria-label="Next slide">→</button>
+<button id="speak">Hear it</button>
 <span id="count"></span>
 </nav>
 <script src="slides.js"></script>
@@ -64,18 +67,45 @@ const els = SLIDES.map(s => {
   return el;
 });
 let at = 0, timer, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+const voice = new Audio();
+let speaking = false;
+function hush() {
+  speaking = false;
+  voice.pause();
+  document.querySelectorAll(".talking").forEach(p => p.classList.remove("talking"));
+  $("speak").textContent = "Hear it";
+}
+function schedule() {
+  clearInterval(timer);
+  if (playing && !speaking) timer = setInterval(() => show(at + 1), 6000);
+}
+function say(i) {
+  const lines = SLIDES[at].lines, bubbles = els[at].querySelectorAll("p");
+  bubbles.forEach((p, j) => p.classList.toggle("talking", i === j));
+  if (i >= lines.length) { hush(); schedule(); return; }
+  voice.src = lines[i].audio;
+  voice.onended = () => say(i + 1);
+  voice.play().catch(e => { if (e.name !== "AbortError") { hush(); schedule(); } });
+}
+$("speak").onclick = () => {
+  if (speaking) { hush(); schedule(); return; }
+  speaking = true;
+  $("speak").textContent = "Stop";
+  schedule();
+  say(0);
+};
 function show(n) {
+  hush();
   els[at].classList.remove("on");
   at = (n + els.length) % els.length;
   els[at].classList.add("on");
   $("count").textContent = `${at + 1} / ${els.length}`;
-  clearInterval(timer);
-  if (playing) timer = setInterval(() => show(at + 1), 6000);
+  schedule();
   $("play").textContent = playing ? "Pause" : "Play";
 }
 $("prev").onclick = () => show(at - 1);
 $("next").onclick = () => show(at + 1);
-$("play").onclick = () => { playing = !playing; show(at); };
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; schedule(); };
 addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") show(at - 1);
   if (e.key === "ArrowRight") show(at + 1);
