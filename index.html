@@ -7,11 +7,8 @@
 <meta name="description" content="Vacation photos with made-up dialogue.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#0b5563;color:#fff;font-family:Avenir Next,Avenir,Trebuchet MS,sans-serif;display:grid;grid-template-rows:auto 1fr auto}
-header,nav{display:flex;align-items:center;gap:8px;padding:14px clamp(16px,4vw,48px)}
-header{justify-content:space-between;gap:20px}
-header b{font-size:1.15rem;white-space:nowrap}
-header span{font-size:.85rem;text-align:right}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#0b5563;color:#fff;font-family:Avenir Next,Avenir,Trebuchet MS,sans-serif;display:grid;grid-template-rows:1fr auto}
+nav{display:flex;align-items:center;gap:8px;padding:14px clamp(16px,4vw,48px)}
 #stage{position:relative;min-height:0;container-type:size}
 .slide{position:absolute;inset:0;display:grid;place-content:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
 .slide.on{opacity:1;visibility:visible}
@@ -35,7 +32,6 @@ button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><b>Slow Tide</b><span>Unofficial. Dialogue is made up.</span></header>
 <main id="stage" aria-label="Slideshow"></main>
 <nav aria-label="Slideshow controls">
 <button id="prev" aria-label="Previous slide">←</button>
