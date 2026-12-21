@@ -7,7 +7,8 @@
 <meta name="description" content="Vacation photos with made-up dialogue.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#0b5563;color:#fff;font-family:Avenir Next,Avenir,Trebuchet MS,sans-serif;display:grid;grid-template-rows:1fr auto}
+body{margin:0;background:#0b5563;color:#fff;font-family:Avenir Next,Avenir,Trebuchet MS,sans-serif}
+#show{height:calc(100vh - 44px);height:calc(100dvh - 44px);overflow:hidden;display:grid;grid-template-rows:1fr auto}
 nav{display:flex;align-items:center;gap:8px;padding:14px clamp(16px,4vw,48px)}
 #stage{position:relative;min-height:0;container-type:size}
 .slide{position:absolute;inset:0;display:grid;place-content:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
@@ -22,6 +23,8 @@ nav{display:flex;align-items:center;gap:8px;padding:14px clamp(16px,4vw,48px)}
 button{min-width:44px;height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#123;font:600 1rem Avenir Next,Avenir,Trebuchet MS,sans-serif;cursor:pointer}
 button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 #count{margin-left:8px;font-variant-numeric:tabular-nums}
+footer{padding:4px clamp(16px,4vw,48px) 20px;color:#c3d5d8;font:8px/1.35 Arial,Helvetica,sans-serif;text-align:justify;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+footer p{margin:0 0 4px}
 @media(max-width:700px) and (orientation:portrait){
 .photo{width:100cqw}
 .photo p{position:relative;left:auto;top:auto;width:fit-content;max-width:80%;margin:14px 16px 0;padding:10px 16px;border-radius:18px;font-size:1.1rem;text-align:left}
@@ -32,6 +35,7 @@ button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="show">
 <main id="stage" aria-label="Slideshow"></main>
 <nav aria-label="Slideshow controls">
 <button id="prev" aria-label="Previous slide">←</button>
@@ -40,6 +44,20 @@ button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
 <button id="speak">Hear it</button>
 <span id="count"></span>
 </nav>
+</div>
+<footer>
+<p>NOTICE AND DISCLAIMER. This website, including all text, images, audio, code and other content made available through it (collectively, the “Site”), is an unofficial website. The Site is not owned, operated, controlled, authorized, approved, licensed, sponsored or endorsed by, and is not affiliated, associated or otherwise connected with, James William “Jimmy” Buffett, his estate, heirs, executors, trustees, beneficiaries or personal representatives, Margaritaville Enterprises, LLC, Margaritaville Holdings LLC, or any of their respective past, present or future parents, subsidiaries, affiliates, divisions, licensors, licensees, franchisees, partners, successors, assigns, officers, directors, members, managers, employees, agents or representatives (collectively, the “Unaffiliated Parties”).</p>
+<p>NO IMPERSONATION. No person responsible for the Site is, represents himself, herself, themselves or itself to be, or purports to act or speak for or on behalf of, any Unaffiliated Party. Nothing on the Site is intended to be, or should be construed as, a statement, representation, opinion, offer, solicitation or communication made by, attributable to, or approved by any Unaffiliated Party. Any resemblance between the Site and any website, publication, advertisement or communication of any Unaffiliated Party is not intended to suggest a common source, origin, sponsorship or affiliation.</p>
+<p>TRADEMARKS. MARGARITAVILLE and all associated names, word marks, logos, designs, trade dress and other source identifiers are the property of their respective owners. All other trademarks, service marks and trade names appearing on the Site are likewise the property of their respective owners. The appearance of any such name or mark on the Site, in any image displayed on the Site, or in the domain name through which the Site is accessed does not constitute or imply a claim of ownership of, or of any right, title, license or interest in or to, that name or mark, and does not constitute or imply any affiliation with, or any sponsorship, approval or endorsement by, its owner.</p>
+<p>FICTIONAL DIALOGUE. All dialogue, captions and spoken lines presented on the Site are fictional. They were not spoken, written, reviewed, approved or adopted by any person depicted, and do not describe or purport to describe the actual words, thoughts, opinions, conduct, relationships, habits, health, condition or circumstances of any such person. No statement of fact concerning any person depicted is made or intended, and none should be inferred.</p>
+<p>SYNTHETIC AUDIO. All voices on the Site are computer-generated. No audio on the Site is a recording of any person depicted, of Jimmy Buffett, or of any other Unaffiliated Party, and no audio on the Site is intended to imitate, simulate or suggest the voice of any such person.</p>
+<p>PHOTOGRAPHS AND PERSONS DEPICTED. All photographs remain the property of their respective owners. The display of any photograph on the Site does not constitute or imply any sponsorship, approval or endorsement of the Site or its content by the photographer, the copyright owner, any person depicted, or the owner or operator of any location, property, product or vehicle depicted.</p>
+<p>NO OFFER. The Site does not offer, advertise for sale or accept payment for any goods, services, accommodations, reservations, memberships, real estate, vacation ownership interests, employment or investment. Nothing on the Site constitutes an offer or solicitation of any kind. Persons seeking information about the products, services or properties of any Unaffiliated Party should contact that party directly through its official channels.</p>
+<p>NO WARRANTIES. The Site is provided on an “AS IS” and “AS AVAILABLE” basis, without representations or warranties of any kind, whether express, implied, statutory or otherwise, including, without limitation, any implied warranties of merchantability, fitness for a particular purpose, title, non-infringement, accuracy, completeness, availability, security or quiet enjoyment, all of which are disclaimed to the fullest extent permitted by applicable law.</p>
+<p>LIMITATION OF LIABILITY. To the fullest extent permitted by applicable law, no person responsible for the Site shall be liable for any direct, indirect, incidental, special, consequential, exemplary or punitive damages, or for any loss of profits, revenue, data, goodwill or other intangible losses, arising out of or relating to access to, use of, inability to use, or reliance upon the Site or any of its content, whether based in contract, tort (including negligence), strict liability, statute or any other legal theory, and whether or not advised of the possibility of such damages.</p>
+<p>NO LEGAL OR OTHER RELATIONSHIP. Access to or use of the Site does not create any agency, partnership, joint venture, employment, fiduciary or other relationship between any visitor and any person responsible for the Site, or between any person responsible for the Site and any Unaffiliated Party.</p>
+<p>RESERVATION; SEVERABILITY; CHANGES. Nothing in this notice waives or limits any right, remedy, defense, license, permission, exception or limitation available under applicable law. If any provision of this notice is held to be invalid, illegal or unenforceable in any jurisdiction, that provision shall be enforced to the maximum extent permissible, and the remaining provisions shall remain in full force and effect. Headings are for convenience only and do not affect interpretation. The words “include” and “including” mean “including, without limitation.” This notice may be modified at any time by posting a revised version on the Site.</p>
+</footer>
 <script src="slides.js"></script>
 <script>
 const $ = id => document.getElementById(id), stage = $("stage");
