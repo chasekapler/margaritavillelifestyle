@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Tide</title>
+<meta name="description" content="Vacation photos with made-up dialogue.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#0b5563;color:#fff;font-family:Avenir Next,Avenir,Trebuchet MS,sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+header,nav{display:flex;align-items:center;gap:8px;padding:14px clamp(16px,4vw,48px)}
+header{justify-content:space-between;gap:20px}
+header b{font-size:1.15rem;white-space:nowrap}
+header span{font-size:.85rem;text-align:right}
+#stage{position:relative;min-height:0;container-type:size}
+.slide{position:absolute;inset:0;display:grid;place-content:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.slide.on{opacity:1;visibility:visible}
+.photo{position:relative;width:min(100cqw,100cqh*var(--r));container-type:inline-size}
+.photo img{display:block;width:100%;height:auto}
+.photo p{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);margin:0;padding:1.3cqw 1.5cqw;border-radius:1.8cqw;background:#fff;color:#123;font-weight:600;font-size:2.1cqw;line-height:1.2;text-align:center}
+.photo p::after{content:"";position:absolute;left:calc(var(--t)*1%);top:calc(100% - 1px);translate:-50%;border:1.1cqw solid transparent;border-top:2cqw solid #fff;border-bottom:0}
+.photo p.up::after{top:auto;bottom:calc(100% - 1px);border-top:0;border-bottom:2cqw solid #fff}
+button{min-width:44px;height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#123;font:600 1rem Avenir Next,Avenir,Trebuchet MS,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #ffde7d;outline-offset:2px}
+#count{margin-left:8px;font-variant-numeric:tabular-nums}
+@media(max-width:700px) and (orientation:portrait){
+.photo{width:100cqw}
+.photo p{position:relative;left:auto;top:auto;width:fit-content;max-width:80%;margin:14px 16px 0;padding:10px 16px;border-radius:18px;font-size:1.1rem;text-align:left}
+.photo p:nth-of-type(even){margin-left:auto}
+.photo p::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<header><b>Slow Tide</b><span>Unofficial. Dialogue is made up.</span></header>
+<main id="stage" aria-label="Slideshow"></main>
+<nav aria-label="Slideshow controls">
+<button id="prev" aria-label="Previous slide">←</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next slide">→</button>
+<span id="count"></span>
+</nav>
+<script src="slides.js"></script>
+<script>
+const $ = id => document.getElementById(id), stage = $("stage");
+const els = SLIDES.map(s => {
+  const el = document.createElement("section"), photo = document.createElement("div"), img = new Image(s.w, s.h);
+  el.className = "slide";
+  photo.className = "photo";
+  photo.style.setProperty("--r", s.w / s.h);
+  img.src = s.src;
+  img.alt = s.alt;
+  photo.append(img);
+  for (const l of s.lines) {
+    const p = document.createElement("p");
+    p.textContent = l.text;
+    if (l.up) p.className = "up";
+    p.style.cssText = `--x:${l.x};--y:${l.y};--w:${l.w};--t:${l.tail}`;
+    photo.append(p);
+  }
+  el.append(photo);
+  stage.append(el);
+  return el;
+});
+let at = 0, timer, playing = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+function show(n) {
+  els[at].classList.remove("on");
+  at = (n + els.length) % els.length;
+  els[at].classList.add("on");
+  $("count").textContent = `${at + 1} / ${els.length}`;
+  clearInterval(timer);
+  if (playing) timer = setInterval(() => show(at + 1), 6000);
+  $("play").textContent = playing ? "Pause" : "Play";
+}
+$("prev").onclick = () => show(at - 1);
+$("next").onclick = () => show(at + 1);
+$("play").onclick = () => { playing = !playing; show(at); };
+addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") show(at - 1);
+  if (e.key === "ArrowRight") show(at + 1);
+});
+let x0;
+stage.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
+stage.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) show(at - Math.sign(d)); });
+show(0);
+</script>
+</body>
+</html>
